@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: payment-system
+
+spec:
+  containers:
+    - name: web
+      image: kameliamirkamali/payment-system:1.0.0
