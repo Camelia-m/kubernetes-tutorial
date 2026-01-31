@@ -23,3 +23,42 @@ Adding Nodes to the Cluster
 - Provision a new server
 - Install required processes (Master or Worker)
 - Add the server to the cluster
+
+
+
+
+
+## Step-by-step: Deployment → Running Pods
+   
+- ***Step 1: You apply a Deployment*** 
+  - ```shell
+    shell kubectl apply -f deployment.yaml
+    ```
+  - What happens: 
+    --> API Server validates the YAML 
+    --> Deployment object is stored in etcd 
+  - Nothing is running yet.
+
+- ***Step 2: Controller Manager reacts***
+  - Inside Controller Manager:
+    --> Deployment Controller sees a new Deployment
+    --> It creates a ReplicaSet
+    --> ReplicaSet creates Pod objects
+  - All of this is: ``` Controller → API Server → etcd ```
+  - Pods now exist on paper, but not on any node.
+
+- ***Step 3: Scheduler assigns Pods to worker nodes***
+  - Scheduler watches for unscheduled Pods
+  - Picks a suitable worker node
+  - Writes nodeName into the Pod spec 
+  ``` Scheduler ──▶ API Server ──▶ etcd ```
+  - Pod is now assigned to a worker node.
+
+- ***Step 4: kubelet creates containers***
+  - On the worker node:
+    --> kubelet watches the API Server 
+    --> Sees a Pod assigned to its node 
+    --> Talks to container runtime 
+    --> Pulls images and starts containers
+  - kubelet ──▶ container runtime
+  - Pod is now running.
